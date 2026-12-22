@@ -2,7 +2,7 @@ local M = {}
 
 local home = (os and os.getenv and os.getenv("HOME")) or ""
 
-local MAX_LAUNCHES = 48
+local MAX_PICK_ITEMS = 2000
 local CURRENT_DETAIL = "current"
 local OPEN_DETAIL = "open"
 
@@ -431,7 +431,8 @@ local function load_zoxide_launches(open_sessions)
   end
   local canon_lines = resolve_zoxide_dirs(raw_lines)
   local merged = merge_resolved_scores(scores, canon_lines)
-  local selected = select_launches(merged, open_sessions, MAX_LAUNCHES)
+  local max_n = math.max(0, MAX_PICK_ITEMS - #open_sessions)
+  local selected = select_launches(merged, open_sessions, max_n)
   local live_labels = live_label_set(open_sessions)
   local launches = {}
   for _, row in ipairs(selected) do
@@ -620,14 +621,14 @@ function M.self_check()
   local uniq = select_launches(
     { { path = "/tmp/ws", score = 10 }, { path = "/tmp/other", score = 5 } },
   { { label = "ws" } },
-    MAX_LAUNCHES
+    MAX_PICK_ITEMS
   )
   assert(#uniq == 1 and uniq[1].path == "/tmp/other")
 
   local shared = select_launches(
     { { path = "/a/foo", score = 2 }, { path = "/b/foo", score = 1 } },
     { { label = "foo" } },
-    MAX_LAUNCHES
+    MAX_PICK_ITEMS
   )
   assert(#shared == 2)
 
@@ -635,7 +636,7 @@ function M.self_check()
   local hex_hide = select_launches(
     { { path = "/a/foo", score = 2 }, { path = "/b/foo", score = 1 } },
     { { label = hex_label } },
-    MAX_LAUNCHES
+    MAX_PICK_ITEMS
   )
   assert(#hex_hide == 1 and hex_hide[1].path == "/a/foo")
 
@@ -660,9 +661,18 @@ function M.self_check()
   local sort10 = select_launches(
     { { path = "/nine", score = 9 }, { path = "/ten", score = 10 } },
     {},
-    MAX_LAUNCHES
+    MAX_PICK_ITEMS
   )
   assert(sort10[1].path == "/ten")
+
+  local many = {}
+  for i = 1, 100 do
+    many[#many + 1] = { path = "/tmp/zoxide" .. i, score = i }
+  end
+  local big = select_launches(many, {}, MAX_PICK_ITEMS)
+  assert(#big == 100)
+  local capped_many = select_launches(many, {}, 50)
+  assert(#capped_many == 50)
 
   local board = {
     open_sessions = {
@@ -751,7 +761,7 @@ M._internal = {
   select_launches = select_launches,
   pick_request = pick_request,
   ui_pick_available = ui_pick_available,
-  MAX_LAUNCHES = MAX_LAUNCHES,
+  MAX_PICK_ITEMS = MAX_PICK_ITEMS,
   CURRENT_DETAIL = CURRENT_DETAIL,
   OPEN_DETAIL = OPEN_DETAIL,
   build_board = M.build_board,

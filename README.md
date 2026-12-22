@@ -31,7 +31,7 @@ rex config reload
 
 ## Usage
 
-Focus a terminal pane and press ⌘⇧J, or run **New Session from Zoxide…** from the command palette. Pick an open session to switch, or a directory to start a new session there. Cancel dismisses the palette.
+Focus a terminal pane and press ⌘⇧J, or run **New Session from Zoxide…** from the command palette. The list shows open sessions first, then zoxide directories ranked by score, up to the palette's 2000-item limit (open sessions plus directories share that budget). Typing in the palette filters that full list. Pick an open session to switch, or a directory to start a new session there. Cancel dismisses the palette.
 
 Visit history keeps one back-edge (`~/.config/rex/rex-sesh-visit-edge.json`). When you open the picker from a session you arrived at via a switch, the prior session is listed first.
 
